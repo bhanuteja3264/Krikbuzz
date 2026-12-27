@@ -85,6 +85,25 @@ it('limits repeated Ask requests from the same client', async () => {
   } finally { await app.close() }
 })
 
+it('answers standard scorer queries directly even with a provider that refuses them', async () => {
+  const interpreter:AskInterpreter={interpret:vi.fn(async()=>({
+    metric:'unsupported' as const,scope:'other' as const,cycle:null,innings:null,
+  }))}
+  const app=askHarness([batterBall(1,4,1,'A. Kale',4),batterBall(2,4,2,'R. Patel',6)],4,interpreter)
+  try {
+    for(const [question,expected] of [
+      ['Who is the top scorer?','R. Patel'],
+      ['Who scored the most runs in this match?','R. Patel'],
+      ['Who is the top scorer in the first innings?','A. Kale'],
+    ]) {
+      const response=await app.inject({method:'POST',url:'/api/matches/demo/ask',payload:{question}})
+      expect(response.statusCode).toBe(200)
+      expect(response.json().answer).toContain(expected)
+    }
+    expect(interpreter.interpret).not.toHaveBeenCalled()
+  } finally {await app.close()}
+})
+
 it('uses the interpreter for supported paraphrases while grounding names and runs in stored rows', async () => {
   const interpreter: AskInterpreter = {
     interpret: vi.fn(async () => ({

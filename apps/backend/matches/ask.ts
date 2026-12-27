@@ -68,6 +68,14 @@ function fallbackIntent(question: string): AskIntent {
   }
 }
 
+// A direct question has an unambiguous SQL scope. Reserve the interpreter for paraphrases.
+function directScorerQuery(question:string) {
+  const q=question.toLowerCase().replace(/[?!.]+$/,'').replace(/\s+/g,' ').trim()
+  const core=q.replace(/ (?:in|for|of|across) (?:(?:this|the) )?(?:(?:whole |current )?match|cycle [1-9]\d{0,8}|(?:first|second|third|fourth|1st|2nd|3rd|4th) innings|innings [1-4])$/,'')
+  return /^(?:(?:who is|who's) (?:the )?)?(?:top|highest|leading) (?:run )?scorer$/.test(core) ||
+    /^who (?:has scored|has|scored) (?:the )?most (?:batter )?runs$/.test(core)
+}
+
 function hasUnsupportedScope(question: string) {
   const asksAboutSpecificTeam = teams.some(team => question.toLocaleLowerCase().includes(team.toLocaleLowerCase()))
   return historicalScope.test(question) || futureScope.test(question) || otherMatchScope.test(question) ||
@@ -130,7 +138,7 @@ export function registerAsk(app: FastifyInstance, db: PrismaClient, interpreter?
     }
 
     let intent = fallbackIntent(question)
-    if (interpreter && activeInterpretations < 4) {
+    if (interpreter && !directScorerQuery(question) && activeInterpretations < 4) {
       activeInterpretations++
       try {
         const interpreted = askIntentSchema.parse(await interpreter.interpret(question))

@@ -75,7 +75,10 @@ export function createApp(config: Settings, auth: IdentityProvider, accounts: Ac
     return { token: session.token, user: { ...profile(user), ...(canLink && { canLinkGoogle: true }) } }
   }
 
-  app.get('/api/health', async () => ({ status: 'ok' }))
+  app.get('/api/health', async (_req,reply) => {
+    reply.header('X-Server-Time-Ms',Date.now())
+    return {status:'ok'}
+  })
   app.post('/api/auth/signup', async (req, reply) => {
     const data = registration.parse(req.body)
     throttle(req, data.email)
