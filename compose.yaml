@@ -21,6 +21,7 @@ services:
       PORT: "3000"
       NODE_ENV: production
       HOST: 0.0.0.0
+      BEHIND_CADDY: "true"
     command: ["sh","-c","npm run db:migrate && exec node --import tsx apps/backend/server.ts"]
     depends_on:
       db: {condition: service_healthy}

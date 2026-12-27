@@ -9,6 +9,7 @@ const origin = z.url().refine(value => {
 export const settings = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   HOST: z.enum(['127.0.0.1','0.0.0.0']).optional(),
+  BEHIND_CADDY: z.enum(['true','false']).optional(),
   REDIS_URL: z.url().regex(/^rediss?:\/\//).optional(),
   AI_DAILY_CALL_LIMIT: z.coerce.number().int().min(0).max(10000000).optional(),
   VAPID_SUBJECT: z.string().startsWith('mailto:').optional(),

@@ -25,7 +25,9 @@ const random = () => randomBytes(32).toString('base64url')
 const ok = { ok: true }
 
 export function createApp(config: Settings, auth: IdentityProvider, accounts: Accounts) {
-  const app = Fastify({ bodyLimit: 8192, logger: false })
+  // Compose exposes only Caddy. Direct API deployments ignore forwarded addresses.
+  const app = Fastify({ bodyLimit: 8192, logger: false,
+    trustProxy: config.BEHIND_CADDY === 'true' ? (_address: string, hop: number) => hop === 0 : false })
   const limit = authLimiter()
   const links = config.GOOGLE_LINK_CLIENT_ID && googleLinks(config.GOOGLE_LINK_CLIENT_ID, auth)
   const origin = config.WEB_ORIGIN

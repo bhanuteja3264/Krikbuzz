@@ -4,7 +4,7 @@ import { createApp } from '../apps/backend/app.ts'
 import { config, provider, signup } from './fixtures.ts'
 import { handler } from '../infra/cognito/pre-signup/index.mjs'
 
-function setup(linking = false) {
+function setup(linking = false, behindCaddy = false) {
   const auth = provider()
   const fan = {
     id: 'b9628d68-b556-4a15-be24-03e1672b1e17', email: signup.email, cognitoSubject: 'fake-sub',
@@ -15,13 +15,25 @@ function setup(linking = false) {
     sync: async () => fan, find: async () => fan, edit: async () => fan,
     moderate: async () => ({ id: fan.id, canModerateChat: true }),
   }
-  const app = createApp(linking ? { ...config, GOOGLE_LINK_CLIENT_ID: 'test.apps.googleusercontent.com' } : config, auth, accounts)
+  const app = createApp({ ...config, BEHIND_CADDY: behindCaddy ? 'true' : 'false',
+    ...(linking && { GOOGLE_LINK_CLIENT_ID: 'test.apps.googleusercontent.com' }) }, auth, accounts)
   const post = (name: string, payload = {}, headers = {}) =>
     app.inject({ method: 'POST', url: '/api/auth/' + name, payload, headers })
   return { app, post, auth, fan }
 }
 
 afterEach(() => { vi.unstubAllEnvs() })
+
+it('uses only the nearest proxy address for client limits, and ignores forwarding on direct connections', async () => {
+  for (const proxy of [false,true]) {
+    const {app}=setup(false,proxy)
+    app.get('/test-address', req => ({ip:req.ip}))
+    const result=await app.inject({url:'/test-address',remoteAddress:'127.0.0.1',
+      headers:{'x-forwarded-for':'192.0.2.11, 198.51.100.5'}})
+    expect(result.json().ip).toBe(proxy?'198.51.100.5':'127.0.0.1')
+    await app.close()
+  }
+})
 
 it('keeps linking opt-in and rejects missing consent or a client-supplied destination', async () => {
   const disabled = setup()
