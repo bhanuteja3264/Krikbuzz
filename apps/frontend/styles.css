@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+:root {
+  font-family: "Manrope Variable", system-ui, sans-serif;
+  color: #0c2336;
+  background: #eff4f6;
+  font-synthesis: none;
+  --muted: #516577;
+  --green: #017557;
+}
+body { min-height: 100svh; display: grid; place-items: center; }
+#root { min-width: 0; width: 100%; }
+button, a, select { cursor: pointer; }
+button:disabled { cursor: wait; opacity: .7; }
+button:focus-visible, a:focus-visible, select:focus-visible {
+  outline: 3px solid #208965; outline-offset: 3px;
+}
+.shell {
+  margin-inline: auto;
+  margin-block: 32px;
+  width: min(1060px, 94vw);
+  grid-template-columns: 46% 1fr;
+  background: white;
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 18px 60px #092a4214, 0 2px 6px #092a4208;
+}
+.brand {
+  position: relative;
+  padding: clamp(28px, 4vw, 52px);
+  isolation: isolate;
+  overflow: hidden;
+  background: #081e33;
+  color: white;
+}
+.stadium { position:absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.wordmark { font-size: 25px; font-weight: 850; letter-spacing: -1.25px; }
+.wordmark span {
+  font-size: 11px;
+  font-weight: 850;
+  color: #64efbd;
+  border: 1px solid #64efbd80;
+  border-radius: 5px;
+  letter-spacing: 1.25px;
+  padding: 2px 6px;
+}
+.slogan {
+  margin-top: 62px;
+  font-size: clamp(44px, 5vw, 65px);
+  line-height: 1.05;
+  font-weight: 820;
+  letter-spacing: -.06em;
+}
+.slogan em { color: #64efbd; font-style: normal; }
+.panel { min-height: 660px; padding: 48px clamp(36px, 6vw, 84px); min-width: 0; }
+.content { min-width: 0; max-width: 390px; }
+h1 { font-weight: 800; font-size: clamp(1.8rem, 3vw, 2.25rem); line-height: 1.2; letter-spacing: -.05em; outline: none; }
+.intro { color: var(--muted); font-size: 15px; margin: 9px 0 28px; }
+.primary, .google, .field, select {
+  border: 1px solid #cbd5df;
+  border-radius: 10px;
+  width: 100%;
+  min-height: 49px;
+  font-size: 15px;
+  font-weight: 720;
+  transition: background .15s, border-color .15s;
+}
+.google:hover { background: #f6f9fa; border-color: #788e9e; }
+.divider { margin-block: 23px; color: var(--muted); font-size: 13px; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: #dee5eb; }
+fieldset { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+fieldset > *, .field { min-width: 0; }
+label, .link { font-size: 14px; font-weight: 750; }
+.field, select {
+  margin-top: 7px;
+  display: flex;
+  align-items: center;
+  padding-left: 14px;
+  gap: 11px;
+  color: var(--muted);
+}
+.field:focus-within { border-color: #078964; box-shadow: 0 0 0 3px #0f987124; }
+.field svg { width: 18px; height: 18px; flex: none; stroke-width: 1.8; }
+.field button { width: 46px; height: 45px; display: grid; place-items: center; flex: none; }
+input, select { min-width: 0; font-weight: 540; color: #0c2336; font-size: 16px; }
+input { flex: 1; outline: none; min-height: 46px; padding-right: 8px; }
+input::placeholder { color: #697e8f; font-size: 14px; }
+.link { color: var(--green); padding-block: 3px; }
+.link:hover { text-decoration: underline; }
+.primary { border: none; background: #007958; color: white; margin-top: 8px; font-weight: 800; }
+.primary:hover { background: #025e48; }
+.hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.consent { display: flex; gap: 10px; font-weight: 550; cursor: pointer; }
+.consent input { flex: none; min-height: 0; height: 18px; width: 18px; margin-top: 2px; accent-color: var(--green); }
+.consent input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.foot { margin-top: 24px; font-size: 14px; color: var(--muted); }
+.account, [role="status"], [role="alert"] {
+  border-radius: 9px; padding: 12px; font-size: 14px;
+  overflow-wrap: anywhere; background: #effaf6; color: #095843;
+}
+[role="alert"] { background: #fff0ed; color: #972315; }
+@media (max-width: 840px) {
+  .shell { grid-template-columns: 41% 1fr; }
+  .brand { padding: 32px 22px; }
+  .slogan { font-size: 41px; }
+}
+@media (min-width: 701px) and (max-width: 920px) {
+  .stadium { left: -36%; width: 146%; }
+}
+@media (max-width: 700px) {
+  body { display: block; background: white; }
+  .shell { width: 100%; margin: 0; display: block; border-radius: 0; box-shadow: none; }
+  .brand { display: flex; align-items: center; padding: 0 6vw; height: 112px; }
+  .wordmark { font-size: 22px; }
+  .wordmark svg { width: 28px; }
+  .slogan { display:none; }
+  .stadium { width: 249px; height: 338px; top: -126px; left: auto; right: -20px;
+    mask-image: linear-gradient(90deg, transparent 15%, black 70%); }
+  .panel { min-height: unset; padding: 36px 6vw; }
+  .intro { margin-bottom: 23px; }
+  .divider { margin-block: 19px; }
+  .foot { margin-top: 18px; }
+}
+@media (max-width: 370px) {
+  .brand { height: 90px; }
+  .wordmark { font-size: 20px; }
+  .panel { padding-top: 27px; }
+  .stadium { right: -35px; }
+}

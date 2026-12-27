@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: krikbuzz
+      POSTGRES_USER: krikbuzz
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a production database password}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U krikbuzz"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  api:
+    build: {context: ., target: api}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "3000"
+      NODE_ENV: production
+      HOST: 0.0.0.0
+    command: ["sh","-c","npm run db:migrate && exec node --import tsx apps/backend/server.ts"]
+    depends_on:
+      db: {condition: service_healthy}
+  web:
+    build: {context: ., target: web}
+    restart: unless-stopped
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?Set the public DNS hostname}
+    ports: ["80:80","443:443"]
+    volumes: ["tls:/data","caddyconfig:/config"]
+    depends_on: [api]
+volumes:
+  pgdata:
+  tls:
+  caddyconfig:

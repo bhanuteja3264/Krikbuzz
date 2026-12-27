@@ -1,0 +1,20 @@
+{$PUBLIC_HOST} {
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy strict-origin-when-cross-origin
+    X-Frame-Options DENY
+    -Server
+  }
+  encode zstd gzip
+  handle /api/* {
+    reverse_proxy api:3000
+  }
+  handle /ws {
+    reverse_proxy api:3000
+  }
+  handle {
+    root * /srv/web
+    try_files {path} /index.html
+    file_server
+  }
+}

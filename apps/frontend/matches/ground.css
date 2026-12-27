@@ -1,0 +1,24 @@
+.ground {
+  color:#efffff; background:radial-gradient(ellipse at center,#105237,#072f2d 82%);
+  margin:12px 0; padding:14px 16px; border-radius:16px; overflow:hidden;
+}
+.ground-head {display:flex; align-items:center; justify-content:space-between}
+.ground-head h2 {font-size:17px; font-weight:850}
+.ground-head button {display:flex;align-items:center;gap:6px;background:#ffffff13;border-radius:25px;
+  padding:9px 13px;border:1px solid #ffffff40;font-size:12px;font-weight:750}
+.ground-head button:hover {background:#ffffff26}
+.ground-head button:focus-visible {outline-color:#eaff84}
+.ground svg[role=img] {width:min(100%,410px);display:block;margin:auto}
+.ground p {text-align:center;font-size:15px;font-weight:800;color:#fcf6ad;text-transform:capitalize}
+.shot-ball {opacity:0}
+@media(prefers-reduced-motion:no-preference){
+  .ball-in-play .shot-ball { animation:travel 1.45s ease-out both }
+  .ball-in-play .shot-line { stroke-dasharray:1;animation:draw-path 1s .39s ease-out both }
+  .ball-in-play .ball-end { animation:land .16s 1.32s both }
+  .ball-in-play .landing { animation:ripple .54s 1.32s ease-out both }
+}
+@media(prefers-reduced-motion:reduce){.ground-head button {display:none}}
+@keyframes travel {0% {offset-distance:0%;opacity:1} 95% {opacity:1} 100% {offset-distance:100%;opacity:0}}
+@keyframes draw-path {from {stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes land {from{opacity:0}to{opacity:1}}
+@keyframes ripple {0%{transform:scale(.5)}60%{transform:scale(1.7)}100%{transform:scale(1)}}

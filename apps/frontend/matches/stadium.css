@@ -1,0 +1,95 @@
+.simulation-heading { display:flex; flex-wrap:wrap; gap:2px 8px; align-items:center; justify-content:space-between; }
+.replay-intro {
+  display:inline-flex; align-items:center; gap:6px; padding:6px 10px; min-height:34px;
+  border-radius:20px; color:#e0ffed; background:#ffffff12; border:1px solid #bcffda54;
+  font-size:12px; font-weight:750;
+}
+.replay-intro:hover { background:#ffffff25; }
+.replay-intro:focus-visible { outline-color:#99ffcb; }
+@media(prefers-reduced-motion:reduce) { .replay-intro { display:none; } }
+.bowling-loader[role=status] {
+  display:grid;justify-items:center;gap:12px;padding:0 0 15px;width:min(440px,100%);
+  margin:20px auto;overflow:hidden;background:#091d39;color:#e5fcff;border-radius:18px;
+  box-shadow:0 10px 25px #00162b30,0 0 0 1px #85ecd83d;font-weight:700;text-align:center;
+}
+.bowling-lane {display:block;width:100%;height:auto;overflow:hidden}
+.loader-track {display:block;width:84%;height:4px;background:#284564;overflow:hidden;border-radius:6px;margin-top:4px}
+.loader-track i {display:block;height:100%;background:linear-gradient(90deg,#198ca5,#62ffcd 82%,#fcffb3);border-radius:inherit;transform-origin:left}
+.crowd-welcome {
+  --wait:0ms;position:fixed;z-index:6;bottom:max(16px,env(safe-area-inset-bottom));right:16px;
+  width:min(320px,100vw - 32px);pointer-events:none;overflow:hidden;border-radius:18px;
+  background:#061836;color:#fff;box-shadow:0 8px 32px #00172a42,0 0 0 1px #ffffff70;
+}
+.crowd-welcome .crowd {position:absolute;inset:0;width:100%}
+.crowd-welcome .fast-bowler {opacity:0}
+.crowd-welcome b {
+  position:absolute;width:100%;top:7%;left:0;font-size:clamp(17px,5vw,21px);
+  text-transform:uppercase;font-weight:950;font-style:italic;line-height:1;letter-spacing:-.03em;
+  text-shadow:0 2px 0 #0a1743,0 3px 9px #001126;text-align:center;
+}
+@media(prefers-reduced-motion:no-preference){
+  .with-delivery .fast-bowler {animation:player-exit .18s var(--wait) both}
+  .loader-track i {animation:loading-sweep 1.9s linear infinite}
+  .crowd-welcome {animation:welcome-in .28s ease-out both,welcome-out .25s calc(var(--wait) + 2s) ease-in forwards}
+  .crowd-welcome .crowd {animation:crowd-rise .36s var(--wait) cubic-bezier(.17,.78,.26,1.15) both}
+  .crowd-welcome b {animation:roar .4s calc(var(--wait) + .11s) cubic-bezier(.17,.78,.28,1.45) both}
+  .fan {animation:cheer .34s ease-in-out alternate infinite}
+  .fan.bun {animation-delay:-.25s}
+  .fan.curls {animation-delay:-.12s}
+  .raised-arm {animation:wave .25s ease-in-out alternate infinite}
+  .confetti {animation:rain 1.25s linear infinite}
+}
+@keyframes player-exit {from {opacity:1} to {opacity:0}}
+@keyframes loading-sweep {
+  0% {transform:scaleX(0)}
+  44% {transform:scaleX(.3)}
+  77%,92% {transform:scaleX(1);opacity:1}
+  100% {transform:scaleX(1);opacity:0}
+}
+@keyframes welcome-in {from {opacity:0;transform:translateY(16px) scale(.96)}}
+@keyframes welcome-out {to {opacity:0;transform:translateY(12px)}}
+@keyframes crowd-rise {from {transform:translateY(110%)}}
+@keyframes cheer {from {transform:translateY(7px)} to {transform:translateY(-5px)}}
+@keyframes wave {to {transform:rotate(-14deg)}}
+@keyframes roar {from {transform:scale(.55);opacity:0}}
+@keyframes rain {from {transform:translateY(-52px) rotate(0)} to {transform:translateY(160px) rotate(360deg)}}
+
+.sticker-tray {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;max-width:370px;margin:10px 0}
+.sticker-hint {grid-column:1/-1;font-size:12px;font-weight:750;color:#526575}
+.sticker-tray button {display:grid;justify-items:center;align-items:center;background:transparent;border-radius:10px;padding:6px 0;color:#18384a;min-height:68px;gap:4px}
+.sticker-tray button:is(:hover,:focus-visible) {background:#e9f6f0}
+.sticker-label {font-size:10px;font-weight:750}
+.sticker-art {
+  position:relative;display:inline-grid;width:min(100%,58px);aspect-ratio:1;place-items:center;isolation:isolate;
+  color:white;font-style:italic;filter:drop-shadow(0 2px 1px #00142f40);transform:rotate(-7deg)
+}
+.sticker-art::before,.sticker-art::after {position:absolute;content:"";z-index:-1;inset:0;background:white;clip-path:var(--cut)}
+.sticker-art::after {
+  inset:3px;background:repeating-linear-gradient(-40deg,transparent 0 3px,#ffffff14 3px 5px),
+    linear-gradient(155deg,var(--top) 28%,var(--base) 75%)
+}
+.sticker-art b {line-height:1;font-weight:1000;font-size:clamp(21px,7vw,28px);text-shadow:0 2px 0 #0004;transform:translateY(-6%)}
+.sticker-art small {
+  position:absolute;bottom:12%;z-index:1;padding:2px 4px;background:#0c2341;color:white;
+  font-size:7px;letter-spacing:.03em;font-weight:950;line-height:1;border-radius:2px;transform:rotate(5deg)
+}
+.sticker-six,.sticker-wicket {
+  --cut:polygon(45% 0,57% 12%,78% 2%,80% 19%,99% 16%,92% 37%,100% 50%,89% 60%,98% 82%,76% 81%,66% 100%,49% 87%,28% 100%,23% 85%,1% 84%,10% 65%,0 54%,11% 40%,2% 18%,25% 20%,27% 4%);
+  --top:#ffda47;--base:#ff8d0a;color:#482405
+}
+.sticker-wicket {--top:#ff5855;--base:#c51148;color:white;transform:rotate(5deg)}
+.sticker-four {--cut:polygon(50% 0,97% 15%,92% 68%,50% 100%,8% 68%,3% 15%);--top:#16bc8c;--base:#035846}
+.sticker-wide,.sticker-noball {--cut:polygon(5% 17%,50% 2%,95% 17%,100% 71%,50% 97%,0 71%);--top:#3e9bff;--base:#1746bf}
+.sticker-noball {--top:#ae74ef;--base:#5d239f;transform:rotate(6deg)}
+.chat-sticker {width:50px;margin:3px;vertical-align:middle}
+@media(prefers-reduced-motion:no-preference){
+  .sticker-tray .sticker-art {transition:transform .24s cubic-bezier(.23,1.6,.49,1)}
+  .sticker-tray button:is(:hover,:focus-visible) .sticker-art {transform:translateY(-5px) rotate(4deg) scale(1.12)}
+  .sticker-tray button:active .sticker-art {transform:scale(.78);transition-duration:.06s}
+  .chat-sticker {animation:sticker-pop .45s ease-out both}
+}
+@keyframes sticker-pop {
+  0% {transform:scale(.3) rotate(-20deg);opacity:0}
+  55% {transform:scale(1.14) rotate(9deg)}
+  78% {transform:scale(.94) rotate(-10deg)}
+}

@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model MatchBall {
+  matchId  String @map("match_id")
+  seq      Int
+  delivery Json
+  @@id([matchId, seq])
+  @@map("match_balls")
+}
+
+model FixtureClock {
+  matchId String @id @map("match_id")
+  startedAt DateTime @default(now()) @map("started_at") @db.Timestamptz(6)
+  @@map("fixture_clocks")
+}
+
+model AiDailyUsage {
+  day DateTime @id @db.Date
+  calls Int
+  @@map("ai_daily_usage")
+}
+
+model InningsRecap {
+  matchId String @default("demo") @map("match_id")
+  seq Int
+  @@id([matchId, seq])
+  recap Json
+  @@map("innings_recaps")
+}
+
+model WicketSubscription {
+  matchId String @default("demo") @map("match_id")
+  endpoint String
+  @@id([matchId, endpoint])
+  userId String @map("user_id") @db.Uuid
+  subscription Json
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId], map: "wicket_subscriptions_user")
+  @@map("wicket_subscriptions")
+}
+
+model BallCommentary {
+  matchId   String   @map("match_id")
+  seq       Int
+  cycle     Int
+  text      String
+  source    String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([matchId, seq])
+  @@index([matchId, cycle, seq], map: "commentary_cycle_seq")
+  @@map("ball_commentary")
+}
+
+model User {
+  wicketSubscriptions WicketSubscription[]
+  id                 String       @id @default(uuid()) @db.Uuid
+  cognitoSubject     String       @unique @map("cognito_subject")
+  email              String
+  emailVerified      Boolean      @default(false) @map("email_verified")
+  displayName        String       @map("display_name")
+  anonymousAlias     String       @unique @map("anonymous_alias")
+  identityPreference String       @default("name") @map("identity_preference")
+  role               String       @default("fan")
+  canModerateChat    Boolean      @default(false) @map("can_moderate_chat")
+  chatMutedUntil     DateTime?    @map("chat_muted_until") @db.Timestamptz(6)
+  status             String       @default("active")
+  createdAt          DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  actions            AdminAudit[]
+  predictions        OverPrediction[]
+  chatMessages       ChatMessage[]
+
+  @@map("users")
+}
+
+model OverPrediction {
+  matchId String @map("match_id")
+  cycle Int
+  innings Int
+  over Int @map("over_no")
+  userId String @db.Uuid @map("user_id")
+  user User @relation(fields:[userId], references:[id], onDelete:NoAction, onUpdate:NoAction)
+  bucket String
+  points Int?
+  @@id([matchId,cycle,innings,over,userId])
+  @@map("over_predictions")
+}
+
+model ChatMessage {
+  id               String   @id @default(uuid()) @db.Uuid
+  matchId           String   @map("match_id")
+  cycle             Int
+  userId            String   @db.Uuid @map("user_id")
+  user              User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  publicName        String   @map("public_name")
+  body              String
+  moderationStatus  String   @map("moderation_status")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  removedAt         DateTime? @map("removed_at") @db.Timestamptz(6)
+
+  @@index([matchId, cycle, createdAt(sort: Desc)], map: "chat_cycle_time")
+  @@index([userId, createdAt(sort: Desc)], map: "chat_user_time")
+  @@map("chat_messages")
+}
+
+model AdminAudit {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String   @map("actor_id") @db.Uuid
+  actor      User     @relation(fields: [actorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  action     String
+  targetType String   @map("target_type")
+  targetId   String   @map("target_id")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([actorId, createdAt(sort: Desc)], map: "audit_actor_time")
+  @@map("admin_audit")
+}

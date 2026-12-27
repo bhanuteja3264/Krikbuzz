@@ -1,0 +1,11 @@
+.match-backdrop{width:100%;min-height:100svh;padding:1px 0 32px;background:linear-gradient(145deg,#08734e,#06412f 68%,#033323);color:#f3fff8}
+
+.test-hero{margin:18px 0;padding:clamp(18px,4vw,38px);border-radius:20px;background:#0a362e;color:#f8fff8}
+.test-hero h1{font-size:clamp(28px,5vw,46px);margin:.4rem 0}
+.test-hero p{margin:.4rem 0}
+.test-card{margin:12px 0;border:1px solid #d6e1d9;border-radius:14px;padding:16px;background:white;color:#183a31}
+.test-card h2{font-size:20px;margin-bottom:.6rem}
+.test-row{padding:.4rem 0;border-bottom:1px solid #ebf0eb}
+.test-lineups{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.test-lineups ol{padding-left:1.5rem;list-style:decimal}
+.test-card small{color:#526559}

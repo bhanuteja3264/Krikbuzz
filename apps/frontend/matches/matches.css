@@ -1,0 +1,65 @@
+.fixture-list {width:min(1080px,100%);margin:auto;padding:clamp(15px,4vw,40px)}
+.fixture-list header,.fixture-list header a,.fixture-top,.fixture-foot,.fixture-team,.fixture-filters {
+  display:flex;align-items:center;justify-content:space-between;gap:10px
+}
+.fixture-list header {padding:10px 0 18px;border-bottom:1px solid #ffffff30}
+.fixture-list header strong {font-size:20px;font-weight:900;letter-spacing:-.04em}
+.fixture-list header a {font-size:14px;color:#cdffea}
+.fixture-list h1 {font-size:clamp(38px,6vw,58px);font-weight:850;letter-spacing:-.055em;margin:28px 0 4px}
+.fixture-list p {color:#c4f7e2;font-size:15px}
+.fixture-list [role=status] {color:#06412f}
+.fixture-filters {justify-content:flex-start;margin:22px 0}
+.fixture-filters button {border-radius:24px;border:1px solid #ffffff5c;padding:9px 20px;font-weight:750;min-height:44px}
+.fixture-filters button[aria-pressed=true] {background:#d6ff89;color:#123826;border-color:transparent}
+.fixture-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,298px),1fr));gap:16px}
+.fixture {
+  display:grid;color:#132c38;background:#fff;border-radius:18px;overflow:hidden;
+  box-shadow:0 8px 20px #00261d30;align-content:space-between
+}
+.fixture-list :focus-visible {outline:3px solid #d6ff89;outline-offset:4px}
+.fixture-top,.fixture-foot {padding:14px 16px;font-size:12px;font-weight:750}
+.fixture-top {color:#4e6a71}
+.fixture-top b {color:#b82241;background:#fff0f2;padding:4px 9px;border-radius:14px}
+.fixture-team {padding:7px 16px;justify-content:flex-start;font-size:15px}
+.fixture-team span {
+  display:grid;place-items:center;flex:none;width:35px;height:38px;color:white;
+  font-weight:900;font-size:12px;background:linear-gradient(135deg,#1861c1,#083477);
+  clip-path:polygon(50% 1%,98% 14%,92% 72%,50% 100%,8% 72%,2% 14%)
+}
+.fixture-team:nth-child(3) span {background:#202836}
+.fixture-five-over .fixture-team span {background:#a61c43}
+.fixture-five-over .fixture-team:nth-child(3) span {background:#b94405}
+.fixture-coast-cup .fixture-team:nth-child(3) span {background:#ffd15b;color:#472912}
+.fixture-team b {margin-left:auto;flex:none;font-size:17px}
+.fixture-team small {font-size:12px;color:#476175}
+.fixture-foot {margin-top:14px;background:#eef7f3;color:#0b614b;min-height:54px}
+.fixture-foot svg {flex:none}
+@media(prefers-reduced-motion:no-preference) {
+  .fixture {transition:transform .18s ease-out}
+  .fixture:hover {transform:translateY(-3px)}
+}
+@media(max-width:380px){
+  .fixture-team {gap:6px;font-size:14px}
+  .fixture-team small {display:block;text-align:right}
+}
+.match-details summary {cursor:pointer;font-weight:800;min-height:40px;padding-top:6px}
+.match-details .test-row {display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
+.match-details .test-row b {flex:none}
+.match-sections {
+  position:sticky;top:4px;z-index:1;display:flex;justify-content:space-evenly;
+  background:#062e26;color:#f0fff5;border-radius:12px;margin-top:14px;
+  box-shadow:0 3px 8px #01261e36
+}
+.match-sections a {
+  display:grid;place-items:center;font-size:clamp(12px,3.4vw,15px);
+  min-height:44px;font-weight:750;flex:1;padding:0 3px;border-radius:10px;
+}
+.match-sections a:is(:hover,:focus-visible) {background:#d6ff89;color:#073929}
+.match-centre :is(h2,#match-score) {scroll-margin-top:72px}
+.score .next-ball {color:#b2f5ce;font-size:14px;font-variant-numeric:tabular-nums}
+.next-ball b {color:#e0ffa1}
+.match-details details {margin-top:10px}
+.match-details .test-lineups {gap:24px}
+.match-details h3 {font-weight:800;margin:8px 0}
+.match-details li {font-size:14px;padding:3px 0}
+.match-details .test-lineups ol {list-style:decimal}

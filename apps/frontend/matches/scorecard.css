@@ -1,0 +1,149 @@
+.match-centre { width:100%; max-width: 840px; margin: 0 auto; padding: 20px; color:#f3fff8; }
+.match-header { display:flex; align-items:center; justify-content:space-between; padding:10px 0 20px; color:#f3fff8; }
+.match-header a { color:#c6ffe0; text-decoration:underline; }
+.skip-link {
+  position:absolute; z-index:2; top:8px; left:8px; padding:10px 12px;
+  transform:translateY(-150%); border-radius:8px; background:white; color:#075d49; font-weight:800;
+}
+.skip-link:focus { transform:translateY(0); }
+.score { padding:clamp(20px,4vw,40px); background:#073d2d; color:white; border-radius:18px; }
+.score h1 { font-size:clamp(25px,5vw,40px); margin:10px 0 18px; }
+.score h1, .connection-status { overflow-wrap:anywhere; }
+.score p { margin:9px 0; }
+.match-label { color:#83f2c9; font-weight:700; }
+.connection-status {
+  display:flex; align-items:flex-start; gap:7px; padding:9px 11px; border-radius:9px;
+  background:#ffffff14; font-size:13px; font-weight:750;
+}
+.connection-status span { flex:none; color:#9aaeba; font-size:12px; }
+.connection-live span { color:#83f2c9; }
+.connection-reconnecting span, .connection-delayed span { color:#ffd27a; }
+.current-over { font-size:15px; }
+.latest-delivery { margin-top:12px; padding:16px 18px; background:#e2f5ee; border-radius:14px; color:#0c2336; }
+.latest-delivery h2 { font-size:16px; font-weight:850; }
+.latest-delivery p { margin:6px 0; color:#344e5d; font-size:13px; overflow-wrap:anywhere; }
+.latest-delivery strong { display:block; margin-top:8px; overflow-wrap:anywhere; }
+.score-total { font-weight:800; font-size:clamp(48px,9vw,74px); line-height:1.1; }
+.score-total small { font-size:18px; font-weight:550; }
+.deliveries { background:white; border-radius:16px; padding:20px; margin-top:14px; color:#0c2336; }
+.deliveries h2 { font-size:22px; font-weight:800; }
+.deliveries li { display:grid; align-items:center; grid-template-columns:38px 1fr auto; gap:12px; padding:14px 0; border-bottom:1px solid #dce5ea; }
+.deliveries li p { font-size:12px; color:#526575; }
+.ball-mark { background:#e2f5ee; border-radius:50%; text-align:center; line-height:38px; font-weight:800; }
+.prediction-options { display:flex; gap:.5rem; flex-wrap:wrap; margin:1rem 0; }
+.prediction-options button { border-radius:.5rem; padding:.7rem 1rem; background:#065642; color:white; font-weight:700; }
+.prediction-options button:disabled { opacity:.65; }
+.prediction-options button:focus-visible { outline:3px solid #208965; outline-offset:3px; }
+.ask-match { margin-top:14px; padding:20px; border-radius:16px; background:white; color:#0c2336; }
+.ask-match h2 { font-size:22px; font-weight:800; }
+.ask-match > p { margin:5px 0 14px; font-size:13px; color:#526575; }
+.ask-match label { display:block; font-size:13px; font-weight:750; }
+.ask-compose { display:flex; align-items:center; gap:8px; margin-top:6px; }
+.ask-compose input { min-width:0; width:100%; min-height:46px; padding:10px 12px; border:1px solid #cbd5df; border-radius:9px; }
+.ask-compose input:focus-visible { outline:3px solid #208965; outline-offset:1px; }
+.ask-compose button { flex:none; min-height:46px; padding:0 18px; border-radius:9px; background:#007958; color:white; font-weight:800; }
+.ask-compose button:disabled { cursor:not-allowed; }
+.ask-answer, .ask-error { margin-top:10px; padding:11px 12px; border-radius:9px; font-size:14px; overflow-wrap:anywhere; }
+.ask-answer { background:#effaf6; color:#095843; }
+.ask-error { background:#fff0ed; color:#972315; }
+.fan-chat { margin-top:14px; padding:20px; border-radius:16px; background:white; color:#0c2336; }
+.chat-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.chat-heading h2 { font-size:22px; font-weight:800; }
+.chat-heading p, .chat-signin, .chat-status, .chat-error { font-size:13px; color:#526575; margin-top:5px; }
+.chat-heading > span { flex:none; color:#526575; font-size:12px; }
+.chat-messages { display:flex; flex-direction:column; gap:10px; list-style:none; padding:0; margin:16px 0; max-height:36vh; overflow-y:auto; }
+.chat-messages li { padding:10px 12px; border-radius:11px; background:#f2f7f6; overflow-wrap:anywhere; }
+.chat-messages strong { color:#075d49; font-size:13px; }
+.chat-messages p { margin:3px 0; white-space:pre-wrap; }
+.chat-messages time { color:#617382; font-size:11px; }
+.chat-messages .chat-empty { color:#526575; }
+.chat-form label { display:block; font-size:13px; font-weight:750; }
+.chat-compose { display:flex; align-items:center; gap:8px; margin-top:6px; }
+.chat-compose input { min-width:0; width:100%; min-height:46px; padding:10px 12px; border:1px solid #cbd5df; border-radius:9px; }
+.chat-compose input:focus-visible { outline:3px solid #208965; outline-offset:1px; }
+.chat-compose button { flex:none; min-height:46px; padding:0 18px; border-radius:9px; background:#007958; color:white; font-weight:800; }
+.chat-compose button:disabled { cursor:not-allowed; }
+.chat-signin a { color:#016148; text-decoration:underline; font-weight:750; }
+.chat-status, .chat-error { margin-top:8px; }
+.chat-error { color:#972315; }
+@media (max-width:520px) {
+  .match-centre { padding:12px; }
+  .ask-match { padding:16px; }
+  .fan-chat { padding:16px; }
+  .chat-messages { max-height:42vh; }
+}
+@media (max-width:370px) {
+  .match-centre { padding:10px; }
+  .score { padding:18px; }
+  .score-total { font-size:52px; }
+  .deliveries { padding:16px; }
+  .deliveries li { grid-template-columns:32px minmax(0, 1fr); gap:9px; }
+  .deliveries li > b { grid-column:2; }
+  .prediction-options { gap:6px; }
+  .prediction-options button { padding:.65rem .75rem; }
+}
+.match-centre .bowling-loader { min-height:116px; }
+.latest-delivery { position:relative; }
+.latest-delivery:has(.delivery-mark) h2 { padding-right:7.35rem; min-height:29px; }
+.latest-delivery .delivery-mark { position:absolute; right:12px; top:10px; }
+.test-current { display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:space-between; }
+.delivery-mark {
+  display:inline-flex; align-items:center; justify-content:center; padding:0 10px 0 2px;
+  min-height:38px; border-radius:11px; font-size:16px; font-weight:900; color:#064234;
+  background:linear-gradient(125deg,#cdffec,#9aefcf); box-shadow:inset 0 0 0 1px #12394314;
+}
+.delivery-mark[data-outcome="6"] { background:linear-gradient(125deg,#fff0a1,#ffc345); color:#492501; }
+.delivery-mark[data-outcome="4"] { background:linear-gradient(125deg,#007876,#06504b); color:white; }
+.delivery-mark.wicket { background:linear-gradient(125deg,#db3440,#951233); color:white; font-size:14px; }
+.delivery-mark.quiet { color:#344958; background:#eaf0f4; font-size:14px; }
+.delivery-mark b { font-weight:900; }
+.mark-field { width:49px; height:34px; overflow:hidden; }
+.mark-field .willow { transform-origin:22px 5px; transform:rotate(-31deg); }
+.mark-field .contact { opacity:0; transform-origin:32px 28px; }
+.mark-field .off-stump { transform-origin:21px 38px; }
+.mark-field .bail { transform-origin:24px 7px; }
+.mark-field .second-bail { transform-origin:36px 7px; }
+.wicket .cherry { transform:translate(-43px,12px); }
+.mark-field .cherry { transform-origin:52px 17px; }
+.delivery-mark[data-outcome="6"] { --height:-29px; }
+.delivery-mark[data-outcome="4"] { --height:5px; }
+.match-utility { display:inline-flex; align-items:center; gap:.35rem; min-height:44px; background:transparent; color:#086449; font-weight:700; padding:0 .6rem; }
+@media (prefers-reduced-motion:no-preference) {
+  .strike.moving .willow { animation:bat-swing .94s ease-in-out; }
+  .strike.moving .cherry { animation:ball-flight .94s linear; }
+  .moving:not(.quiet) .contact { animation:bat-contact .94s ease-out; }
+  .wicket.moving .cherry { animation:wicket-ball .94s linear; }
+  .wicket.moving .off-stump { animation:stump-hit .94s both; }
+  .wicket.moving .bail { animation:bails-lift .94s ease-out both; }
+  .wicket.moving .second-bail { animation:bails-lift .94s ease-out both; --drift:16px; }
+  .delivery-mark.moving b { animation:mark-appear .54s .24s ease-out; }
+}
+@keyframes bat-swing {
+  0%,12% {transform:rotate(60deg)}
+  34% {transform:rotate(-15deg)}
+  56% {transform:rotate(-105deg)}
+}
+@keyframes ball-flight {
+  0% {transform:translate(24px,-4px)}
+  34% {transform:translate(-18px,12px)}
+  64% {transform:translate(24px,var(--height,-10px));opacity:1}
+  65%,78% {opacity:0}
+  100% {transform:translate(0,0);opacity:1}
+}
+@keyframes bat-contact {
+  0%,33% {opacity:0;transform:scale(.3)}
+  37% {opacity:1}
+  60%,100% {opacity:0;transform:scale(1.3)}
+}
+@keyframes wicket-ball {
+  0% {transform:translate(22px,15px)}
+  34% {transform:translate(-15px,7px)}
+  55% {transform:translate(-46px,1px)}
+}
+@keyframes stump-hit {0%,34% {transform:none} 56%,100% {transform:rotate(-32deg)}}
+@keyframes bails-lift {
+  0%,34% {transform:none}
+  52% {transform:translate(var(--drift,-13px),-6px) rotate(110deg)}
+  87%,100% {transform:translate(var(--drift,-13px),28px) rotate(205deg)}
+}
+@keyframes mark-appear { 34% {transform:translateY(-3px) scale(1.2)} 65% {transform:scale(.96)} }
