@@ -1,14 +1,33 @@
 # Krikbuzz Live
 
-Krikbuzz Live is a mobile-first cricket match centre in development for fans who cannot watch the broadcast.
-
-**Current build** — Local accounts, profile preferences, server-side permissions and the health endpoint. The development Cognito pool and pre-signup Lambda support immediate fan signup with separate email verification. Email and Google sign-in, password recovery, session restoration and alias persistence were verified. The three match simulations share one match centre. Production deployment is pending.
+Krikbuzz Live is a mobile-first match centre for fans following cricket without video. All scores come from simulations.
 
 ## Start here for the demo
 
-Open [Matches](http://localhost:5173/matches) and choose a simulation. The India v New Zealand Test follows its saved clock with 20–40 seconds per delivery during play, scheduled breaks and a scripted India win. Bengaluru Blazers v Hyderabad Hawks (`five-over`) runs five overs per side with 20–40 seconds between balls. Mumbai Harbour v Chennai Coast (`demo`) keeps the competition feed under three seconds per delivery. All three use the same live score, chat, predictions, leaderboard, Ask, commentary and offline scorecard components.
+[Open Krikbuzz Live](https://krikbuzz.13-203-32-87.sslip.io/matches) · [Watch the accelerated demo](https://krikbuzz.13-203-32-87.sslip.io/matches/demo) · [Check API health](https://krikbuzz.13-203-32-87.sslip.io/api/health)
 
-Deployment, backups and production callbacks are covered in [the deployment guide](docs/DEPLOYMENT.md).
+Open [Matches](http://localhost:5173/matches) locally. Choose the scripted India v New Zealand Test, Mumbai Harbour v Chennai Coast (`coast-cup`) or Bengaluru Blazers v Hyderabad Hawks (`five-over`). The Test has scheduled breaks and a scripted India win. Five-over games pause for changes of ends, wickets and innings breaks.
+
+For a quick walkthrough, use [the accelerated match](http://localhost:5173/matches/demo). The `demo` ID is always available separately for judging. It plays a ball about every two seconds and loops without resetting its sequence.
+
+**Try Replay ball** below the score. The ball travels from the bowler to the crease, then toward the simulated fielding position. The server stores the direction, delivery and stroke together so the caption, commentary and replay agree. Reduced motion keeps the landing point and route visible.
+
+**Try Fan chat** with two signed-in fans on the same fixture. Tap Six, Four, Wicket, No-ball or Wide to preview a sticker. Tap the preview to remove it. Press Send to share the artwork alone or with a message. Chat uses the same moderation and rate limits for both.
+
+## What the judges can verify
+
+On 27 December 2026, 50 simultaneous clients connected to the Mumbai pilot over WSS. All 150 expected deliveries arrived in sequence. The largest measured latency upper bound was **76 ms**. Reconnect returned two missed deliveries and then the next live one. This was one run from one location. The pilot runs on a single host.
+
+To repeat the measurement, set `KRIKBUZZ_TEST_ORIGIN` to `https://krikbuzz.13-203-32-87.sslip.io` and run `node scripts/check-live.mjs`. Six requests to the health endpoint bound the difference between the server and client clocks before the test.
+
+| Check | Expected result |
+| --- | --- |
+| Disconnect and reconnect | The client supplies the last sequence it applied. The server buffers new deliveries during ordered PostgreSQL replay, then drains the buffer. |
+| Ask “Who is the top scorer?” | The answer comes from stored batter runs. A question about the last over is refused because that scope is unsupported. |
+| Predict during the current over | The next over accepts one pick per account. Even a wide or no-ball locks the over once it starts. |
+| Call the simulation endpoint as a fan | The server denies the request. Admin actions are audited. |
+
+The pilot allows 500 Bedrock requests per UTC day across all matches. Every ball gets immediate cricket commentary from the recorded action. The model can select a validated alternative cue on sampled deliveries. PostgreSQL supplies all numbers for Ask. The [deployment guide](docs/DEPLOYMENT.md) explains how the allowance prioritizes chat moderation and what happens when it runs out.
 
 The React client lives in `apps/frontend`. The Fastify server lives in `apps/backend`, with match and prediction routes in their own folders. Shared cricket rules live in `packages/cricket`, and the database schema and migrations in `packages/database`. Run the npm commands from the repository root.
 

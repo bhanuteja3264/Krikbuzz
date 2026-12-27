@@ -2,6 +2,14 @@
 
 Checked items have local test coverage. Open items include features waiting for external validation. The remaining sections describe planned work.
 
+## Pilot verification · 27 December 2026
+
+The [match list](https://krikbuzz.13-203-32-87.sslip.io/matches) offers three paced simulations. [The accelerated demo](https://krikbuzz.13-203-32-87.sslip.io/matches/demo) remains available separately. A mobile browser connected to all four routes. The sign-in link reflects the session. Five stickers share one renderer across selection, preview and received messages.
+
+The build, 59 unit/API tests, two PostgreSQL tests and 20 browser tests passed. The AWS test delivered three balls each to 50 WSS clients with a 76 ms maximum delay upper bound, then replayed two missed deliveries before live play. Unauthenticated writes to simulation, predictions and chat returned 401. The default top-scorer question returned 200 and the last-over variant returned 422.
+
+The live Guardrail accepted a clean test message and blocked an abusive one through the backend moderation adapter. The host recorded four AI commentary rows during its startup check. Full signed-in production chat and delivery of a push to a physical device still need separate verification. The Google sign-in redirect used the registered HTTPS callback. This check stopped before Google account consent.
+
 ## 1. Accounts and access
 
 Verified with the development Cognito pool on 25 December 2026. A fan confirmed their email, signed in with a password and retained their session and selected alias across page refreshes. They also reset their password by email and signed in with the new password. Google sign-in with a different address returned the fan to Krikbuzz. PostgreSQL stored separate profiles for the two verified identities.
@@ -105,14 +113,14 @@ Verified with Playwright at a 320px viewport using mocked API/WebSocket response
 
 Run `npm run test:demo` with local PostgreSQL to exercise the simulator over HTTP and WebSocket. The suite creates and removes its own schema, uses test identity and moderation adapters, checks the opening-wide prediction lock, and replays more than 256 stored deliveries. It also measures delivery to 50 simultaneous local clients. For the deployed fan-out check, set `KRIKBUZZ_TEST_ORIGIN` to the public HTTPS origin and run `node scripts/check-live.mjs`.
 
-The simulator is the competition score source. External cricket subscriptions are optional. WebSocket history is read in pages of 256 deliveries; a subscriber that accumulates 512 pending events during replay is asked to reconnect. Ask allows 30 questions per client IP per ten minutes per API process and at most four concurrent model interpretations; additional concurrent questions use the grounded parser. Configure trusted proxy handling for the actual deployment before relying on per-client IP limits behind a reverse proxy.
+The simulator is the competition score source. External cricket subscriptions are optional. WebSocket history is read in pages of 256 deliveries; a subscriber that accumulates 512 pending events during replay is asked to reconnect. Ask allows 30 questions per client IP per ten minutes per API process and at most four concurrent model interpretations; additional concurrent questions use the grounded parser. Compose enables one trusted Caddy hop for the private API. Direct deployments ignore forwarded addresses by default.
 
 - [x] 10.1 Exercise the required HTTP and WebSocket contracts locally, using isolated PostgreSQL data and test identity/moderation providers.
 - [x] 10.2 Persist users, balls, predictions and chat in PostgreSQL with constraints and indexes.
 - [ ] 10.3 Secure tokens, secrets, provider keys, admin access and user-generated content.
 - [ ] 10.4 Monitor errors, WebSocket delivery, replay gaps, provider health and AWS/AI spending.
-- [ ] 10.5 Test cricket rules, contract responses, authorization, replay races, prediction locking and moderation.
-- [x] 10.6 Document the single-host deployment, configuration and recovery procedure in [DEPLOYMENT.md](DEPLOYMENT.md). Public deployment verification is pending.
+- [x] 10.5 Test cricket rules, contract responses, authorization, replay races, prediction locking and moderation.
+- [x] 10.6 Document the single-host deployment, configuration and recovery procedure in [DEPLOYMENT.md](DEPLOYMENT.md). Public checks are recorded above.
 
 ## 11. Optional real-match providers (deferred)
 
@@ -138,6 +146,8 @@ The competition build uses the always-live simulator. Provider credentials and s
 - [x] 12.3 Install the scorecard PWA and reopen the last saved score offline, including its delivery time. The cache contains public score data only.
 - [x] 12.4 Dictate an editable Ask question in browsers with speech recognition. The fan reviews and submits the transcript. Browser tests simulate recognition.
 - [ ] 12.5 Size public infrastructure for 100,000 concurrent fans. The runner accepts 1–1,000 clients per generator via `KRIKBUZZ_TEST_CLIENTS`. A local 500-client run delivered three ordered balls each with a maximum delay of 51 ms. Production sizing requires distributed generators, deployed TLS, and measurements of connection memory, network egress, event loop delay and replay database load.
-- [x] 12.6 Both match pages show swings with a different trajectory for fours and sixes, flying bails on wickets and static marks for initial snapshots. Reduced-motion preferences retain the outcome label and disable motion.
+- [x] 12.6 All match pages show swings with a different trajectory for fours and sixes, flying bails on wickets and static marks for initial snapshots. Reduced-motion preferences retain the outcome label and disable motion.
 
-Feature 10 isolation check: `npm run test:live` verifies its random schema, seed snapshot, opening wide/no-ball locks, duplicate rejection, fan denial on simulation and ordered reconnect. A 50-client local run measured a maximum delay of 15 ms. The socket delay browser tests also cover an open but silent connection, recovery on a fresh ball, and stalled chat history.
+- [x] 12.7 Show the batter's off and leg sides, stroke direction and landing point on the field. Replay the same saved shot on demand. Reduced motion keeps a static trajectory.
+
+Feature 10 isolation check: `npm run test:live` verifies its random schema, seed snapshot, opening wide/no-ball locks, duplicate rejection, fan denial on simulation and ordered reconnect. A 50-client local run measured a maximum delay of 32 ms. The socket delay browser tests also cover an open but silent connection, recovery on a fresh ball, and stalled chat history.
