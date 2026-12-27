@@ -52,6 +52,8 @@ export function MatchPage({matchId}:{matchId:MatchId}) {
   const [deliveryDelayed, setDeliveryDelayed] = useState(false)
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([])
   const [chatText, setChatText] = useState('')
+  const [attachments,setAttachments]=useState<string[]>([])
+  const draft=[chatText.trim(),...attachments].filter(Boolean).join(' ')
   const [chatError, setChatError] = useState('')
   const [chatStatus, setChatStatus] = useState('')
   const [askQuestion, setAskQuestion] = useState('')
@@ -205,7 +207,7 @@ export function MatchPage({matchId}:{matchId:MatchId}) {
 
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const text = chatText.trim()
+    const text = draft
     if (!text || sending) return
     if (!token) {
       setChatError('Sign in to send a chat message.')
@@ -241,6 +243,7 @@ export function MatchPage({matchId}:{matchId:MatchId}) {
           [...previous, message].slice(-50))
       }
       setChatText('')
+      setAttachments([])
       setChatStatus('Message sent.')
     } catch (reason) {
       setChatStatus('')
@@ -283,7 +286,7 @@ export function MatchPage({matchId}:{matchId:MatchId}) {
           : 'Loading the live match...'
   return <div className="match-backdrop"><main className="match-centre">
     <a className="skip-link" href="#match-score">Skip to live score</a>
-    <header className="match-header"><strong>Krikbuzz Live</strong><a href="/matches">Matches</a><a href="/">My account</a></header>
+    <header className="match-header"><strong>Krikbuzz Live</strong><a href="/matches">Matches</a><a href="/">{token?'My account':'Sign in'}</a></header>
     <section id="match-score" className={test?"score test-hero":"score"} aria-labelledby="match-score-title" tabIndex={-1}>
       <div className="simulation-heading">
         <p className="match-label">{test?'SIMULATED TEST · FIVE DAYS SCHEDULED':'5 overs per side · Simulation'}</p>
@@ -359,15 +362,27 @@ export function MatchPage({matchId}:{matchId:MatchId}) {
       </ol>
       <form className="chat-form" onSubmit={sendMessage}>
         <label htmlFor="chat-message">Message</label>
-        <StickerTray onPick={value=>setChatText(old=>old.length+value.length+1<=500 ? (old+' '+value).trimStart() : old)}/>
+        <StickerTray onPick={value=>{
+          if(sending)return
+          if(draft.length+value.length+1>500){setChatError('Shorten the message to attach another sticker.');return}
+          setChatError('')
+          setAttachments(old=>[...old,value])
+        }}/>
+        {attachments.length>0 && <div className="sticker-draft" role="group" aria-label="Attached stickers">
+          {attachments.map((value,i)=><button key={i} type="button" disabled={sending}
+            onClick={()=>setAttachments(old=>old.filter((_,index)=>index!==i))}>
+            <span className="sr-only">Remove </span><MessageStickers text={value}/><span aria-hidden="true">×</span>
+          </button>)}
+        </div>}
         <div className="chat-compose">
-          <input id="chat-message" value={chatText} maxLength={500} required
+          <input id="chat-message" value={chatText} maxLength={500-attachments.reduce((n,item)=>n+item.length+1,0)}
+            required={!attachments.length} disabled={sending}
             onChange={event => setChatText(event.target.value)} placeholder="Share a thought…" />
-          <button type="submit" disabled={!token || authLoading || sending || !chatText.trim()}>
+          <button type="submit" disabled={!token || authLoading || sending || !draft}>
             {sending ? 'Sending…' : 'Send'}
           </button>
         </div>
-        {!token && !authLoading && <p className="chat-signin">Sign in to send · <a href="/">My account</a></p>}
+        {!token && !authLoading && <p className="chat-signin"><a href="/">Sign in</a> to send messages and stickers.</p>}
         {chatStatus && <p className="chat-status" role="status">{chatStatus}</p>}
         {chatError && <p className="chat-error" role="alert">{chatError}</p>}
       </form>

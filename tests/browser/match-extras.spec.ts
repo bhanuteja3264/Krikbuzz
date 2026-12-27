@@ -11,6 +11,7 @@ test('delivery marks follow ball outcomes, respect reduced motion and save the s
   await page.routeWebSocket('**/ws?**', socket=>{send=ball=>socket.send(JSON.stringify(ball))})
   await page.goto('/matches/demo')
   await expect(page.locator('.connection-status')).toContainText('Live connection')
+  await expect(page.locator('.match-header')).toContainText('Sign in')
   let ball=first
   for(const [outcome,label] of [['2','+2'],['4','+4'],['W','Wicket']] as const) {
     ball=deliver(ball.state,ball.seq+1,outcome)
@@ -78,10 +79,20 @@ test('adds and renders a selectable cricket sticker in moderated chat',async({pa
   await expect(page.getByRole('region',{name:'Fan chat'})).toBeVisible()
   for(const name of ['Six','Four','Wicket','No-ball','Wide'])
     await expect(page.getByRole('button',{name:`Attach ${name} sticker`})).toBeVisible()
-  await page.getByRole('button',{name:'Attach Six sticker'}).click()
-  await expect(page.getByLabel('Message')).toHaveValue('[6]')
+  await expect(page.locator('.match-header')).toContainText('My account')
+  await page.getByRole('button',{name:'Attach Wide sticker'}).click()
+  await page.getByRole('button',{name:'Remove Wide sticker'}).click()
+  await expect(page.locator('.sticker-draft')).toHaveCount(0)
+  for(const name of ['Six','Four','Wicket','No-ball','Wide'])
+    await page.getByRole('button',{name:`Attach ${name} sticker`}).click()
+  await expect(page.getByLabel('Message')).toHaveValue('')
+  await expect(page.locator('.sticker-draft .chat-sticker')).toHaveCount(5)
   await page.getByRole('button',{name:'Send'}).click()
-  await expect(page.locator('.chat-sticker b')).toHaveText('6')
-  await expect(page.locator('.chat-sticker')).toHaveAttribute('aria-label','Six sticker')
-  await expect(page.locator('.chat-sticker')).toHaveClass(/sticker-six/)
+  await expect(page.locator('.sticker-draft')).toHaveCount(0)
+  await expect(page.locator('.chat-messages .chat-sticker b')).toHaveText(['6','4','W','Nb','Wd'])
+  const artwork = (selector:string) => page.locator(selector).evaluateAll(els=>els.map(el=>{
+    const style=getComputedStyle(el)
+    return [el.innerHTML,style.color,style.getPropertyValue('--cut'),style.getPropertyValue('--top')]
+  }))
+  await expect(artwork('.chat-messages .sticker-art')).resolves.toEqual(await artwork('.sticker-tray .sticker-art'))
 })

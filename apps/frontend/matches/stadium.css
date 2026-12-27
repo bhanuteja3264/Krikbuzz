@@ -81,7 +81,10 @@
 .sticker-four {--cut:polygon(50% 0,97% 15%,92% 68%,50% 100%,8% 68%,3% 15%);--top:#16bc8c;--base:#035846}
 .sticker-wide,.sticker-noball {--cut:polygon(5% 17%,50% 2%,95% 17%,100% 71%,50% 97%,0 71%);--top:#3e9bff;--base:#1746bf}
 .sticker-noball {--top:#ae74ef;--base:#5d239f;transform:rotate(6deg)}
-.chat-sticker {width:50px;margin:3px;vertical-align:middle}
+.chat-sticker {margin:3px;vertical-align:middle}
+.sticker-draft {display:flex;flex-wrap:wrap;gap:5px;background:#f2f7f6;border-radius:12px;padding:6px;max-height:160px;overflow:auto}
+.sticker-draft button {position:relative;flex:none;background:transparent;padding:4px}
+.sticker-draft button>span:last-child {position:absolute;top:0;right:0;border-radius:50%;background:#122f37;color:white;line-height:20px;width:20px}
 @media(prefers-reduced-motion:no-preference){
   .sticker-tray .sticker-art {transition:transform .24s cubic-bezier(.23,1.6,.49,1)}
   .sticker-tray button:is(:hover,:focus-visible) .sticker-art {transform:translateY(-5px) rotate(4deg) scale(1.12)}

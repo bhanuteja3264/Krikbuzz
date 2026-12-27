@@ -38,6 +38,7 @@ function MatchCard({fixture:{id,latest}}:{fixture:Fixture}){
 }
 
 export function MatchesPage(){
+  const [signedIn,setSignedIn]=useState(false)
   const [fixtures,setFixtures]=useState<Fixture[]>()
   const [failed,setFailed]=useState(false)
   const [filter,setFilter]=useState('All')
@@ -45,6 +46,9 @@ export function MatchesPage(){
     document.title='Matches · Krikbuzz Live'
     if('serviceWorker' in navigator)void navigator.serviceWorker.register('/match-worker.js').catch(()=>{})
     const controller=new AbortController()
+    void fetch('/api/auth/refresh',{method:'POST',signal:controller.signal})
+      .then(async response=>{if(response.ok && (await response.json()).token)setSignedIn(true)})
+      .catch(()=>{})
     let timer:ReturnType<typeof setTimeout>
     const streams=new Map<MatchId,WebSocket>()
     function follow({id,latest}:Fixture){
@@ -95,7 +99,7 @@ export function MatchesPage(){
   },[])
   const visible=fixtures?.filter(({id})=>filter==='All'||matches[id].format===filter)
   return <div className="match-backdrop"><main className="fixture-list">
-    <header><strong>Krikbuzz Live</strong><a href="/">My account <ArrowRight size={16} aria-hidden="true"/></a></header>
+    <header><strong>Krikbuzz Live</strong><a href="/">{signedIn?'My account':'Sign in'} <ArrowRight size={16} aria-hidden="true"/></a></header>
     <h1>Matches</h1>
     <p>Simulated cricket · Choose a match to follow live</p>
     <div role="group" aria-label="Filter matches" className="fixture-filters">

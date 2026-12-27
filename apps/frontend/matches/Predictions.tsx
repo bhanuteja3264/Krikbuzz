@@ -26,7 +26,7 @@ export function Predictions({ball}:{ball:Delivery}) {
     setBusy(true)
     try {
       const session = await fetch('/api/auth/refresh',{method:'POST'})
-      if (session.status===401) throw Error('Sign in through My account to predict.')
+      if (session.status===401) throw Error('Sign in to predict the next over.')
       if (!session.ok) throw Error('Could not restore your session.')
       const {token} = await session.json()
       const response = await fetch(base+'/predictions',{method:'POST',

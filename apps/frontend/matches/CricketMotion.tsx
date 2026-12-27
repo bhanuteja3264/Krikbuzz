@@ -69,16 +69,15 @@ export function StickerTray({onPick}:{onPick:(value:string)=>void}) {
     </button>)}
   </div>
 }
-function StickerArt({sticker}:{sticker:typeof stickers[number]}) {
-  return <span className={'sticker-art sticker-'+sticker.shape} aria-hidden="true">
-    <small>{sticker.caption}</small><b>{sticker.mark}</b>
+function StickerArt({sticker,attached=false}:{sticker:typeof stickers[number],attached?:boolean}) {
+  return <span className={(attached?'chat-sticker ':'')+'sticker-art sticker-'+sticker.shape}
+    role="img" aria-label={sticker.label+' sticker'} aria-hidden={!attached}>
+    <small aria-hidden="true">{sticker.caption}</small><b aria-hidden="true">{sticker.mark}</b>
   </span>
 }
 export function MessageStickers({text}:{text:string}) {
   return <>{text.split(/(\[(?:6|4|W|Nb|Wd)\])/).map((part,i)=>{
     const sticker=stickers.find(item=>part==='['+item.mark+']')
-    return sticker?<strong className={'chat-sticker sticker-art sticker-'+sticker.shape} key={i} role="img" aria-label={sticker.label+' sticker'}>
-      <small aria-hidden="true">{sticker.caption}</small><b aria-hidden="true">{sticker.mark}</b>
-    </strong>:part
+    return sticker?<StickerArt key={i} sticker={sticker} attached/>:part
   })}</>
 }
