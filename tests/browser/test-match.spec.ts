@@ -16,11 +16,6 @@ test('shows a bowling loader before the Test snapshot and both selected XIs afte
   await expect(page.locator('.bowling-loader')).toBeVisible()
   await expect(page.locator('.loader-track')).toBeVisible()
   await expect(page.locator('.match-backdrop')).toHaveCSS('background-image',/linear-gradient/)
-  expect(await page.locator('.bowling-loader').evaluate(el=>{
-    const loader=el.getBoundingClientRect()
-    const hero=el.closest('.test-hero')!.getBoundingClientRect()
-    return Math.abs(loader.left+loader.width/2-hero.left-hero.width/2)<1
-  })).toBe(true)
   const scene=page.locator('.bowling-loader .bowling-lane')
   const pose=async (fraction:number)=>scene.evaluate((el,at)=>{
     for(const animation of el.getAnimations({subtree:true})){
@@ -58,7 +53,7 @@ test('shows a bowling loader before the Test snapshot and both selected XIs afte
   await expect(page.locator('.test-hero')).toContainText('SIMULATED TEST · FIVE DAYS SCHEDULED')
 })
 
-test('returning fans see delivery animations without an intro or a connection banner',async({page,context})=>{
+test('the old cookie cannot suppress the centred mobile intro or block live scores',async({page,context})=>{
   await context.addCookies([{url:'http://localhost:5173',name:'kb-cheer',value:'seen'}])
   await page.setViewportSize({width:320,height:800})
   const first={...testBall(0,Date.now()),outcome:'0'}
@@ -70,6 +65,20 @@ test('returning fans see delivery animations without an intro or a connection ba
   await page.goto('/matches/ind-nz-test')
   await expect(page.locator('.connection-status')).toContainText('Live connection')
   await expect(page.locator('.delivery-mark')).toHaveText('Dot')
+  const skip=page.getByRole('button',{name:'Skip intro'})
+  await expect(skip).toBeVisible()
+  for(const [width,height] of [[320,800],[844,390]]){
+    await page.setViewportSize({width,height})
+    await expect(skip).toHaveCSS('height',height+'px')
+    const scene=(await page.locator('.bowling-lane').boundingBox())!
+    expect(scene.width).toBeCloseTo(Math.min(width,740,1.26*height),0)
+    expect(scene.x+scene.width/2).toBeCloseTo(width/2,0)
+    expect(scene.y+scene.height/2).toBeCloseTo(height/2,0)
+    await expect(page.locator('.intro-title')).toBeInViewport({ratio:1})
+    await expect(page.locator('.intro-footer')).toBeInViewport({ratio:1})
+  }
+  await page.setViewportSize({width:320,height:800})
+  await skip.click()
   await expect(page.locator('.crowd-welcome')).toHaveCount(0)
   await expect(page.getByRole('button',{name:'Replay intro'})).toHaveCount(0)
   await expect(page.locator('.connection-live')).toHaveCSS('clip-path','inset(50%)')
@@ -94,6 +103,10 @@ test('the fixture list and scorecard show the same restart in IST across time zo
     await page.route('**/api/matches',r=>r.fulfill({json:{matches:fixtures.map(b=>({id:b.matchId,latest:b,recent:[b]}))}}))
     await page.routeWebSocket('**/ws?**',()=>{})
     await page.goto('/matches')
+    await page.keyboard.press('Escape')
+    await page.getByRole('button',{name:'Refresh'}).click()
+    await expect(page.getByRole('button',{name:'Skip intro'})).toBeVisible()
+    await page.keyboard.press('Escape')
     await expect(page.locator('.fixture-ind-nz-test .resume-time')).toContainText(/Day 2 .*12 Jan.*3:33:57 pm IST/i)
     await expect(page.locator('.fixture-five-over .resume-time')).toContainText(/Play resumes .*12 Jan.*3:33:57 pm IST/i)
     await page.locator('.fixture-ind-nz-test').click()

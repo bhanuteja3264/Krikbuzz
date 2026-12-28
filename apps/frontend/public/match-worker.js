@@ -4,7 +4,8 @@ const cacheName = 'krikbuzz-score-v1'
 let saving = Promise.resolve()
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(cacheName)
-  await cache.addAll(['/offline-score.html','/offline-score.js','/match-icon.svg','/manifest.webmanifest'])
+  const files = ['/offline-score.html','/offline-score.js','/match-icon.svg','/manifest.webmanifest']
+  await cache.addAll(files.map(path => new Request(path, {cache:'reload'})))
   await self.skipWaiting()
 })()))
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()))
@@ -26,8 +27,10 @@ self.addEventListener('message', event => {
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url)
   if (url.origin !== self.location.origin || event.request.method !== 'GET') return
-  if ((url.pathname==='/matches'||matchIds.some(id=>url.pathname==='/matches/'+id)) && event.request.mode === 'navigate') {
-    event.respondWith(fetch(event.request).catch(() => caches.match('/offline-score.html')))
+  const path = url.pathname.replace(/\/$/, '')
+  if ((path==='/matches'||matchIds.some(id=>path==='/matches/'+id)) && event.request.mode === 'navigate') {
+    // Get the current HTML entry point on every launch. Keep the saved score across releases.
+    event.respondWith(fetch(event.request,{cache:'no-store'}).catch(() => caches.match('/offline-score.html')))
   } else if (matchIds.some(id=>url.pathname===scoreKey(id))) {
     event.respondWith(caches.match(url.pathname).then(hit => hit || new Response(null,{status:404})))
   } else if (['/offline-score.js','/match-icon.svg','/manifest.webmanifest'].includes(url.pathname)) {

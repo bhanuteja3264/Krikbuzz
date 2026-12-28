@@ -28,7 +28,9 @@ Krikbuzz Live is a mobile cricket match centre for fans following a game without
 | [India v New Zealand](https://krikbuzz.13-203-32-87.sslip.io/matches/ind-nz-test) | Scripted Test with an India win, Siraj and Jadeja in the XI, 90 legal overs per full day and scheduled intervals. |
 | [Bengaluru v Hyderabad](https://krikbuzz.13-203-32-87.sslip.io/matches/five-over) · [Mumbai v Chennai](https://krikbuzz.13-203-32-87.sslip.io/matches/coast-cup) | Paced five-over games with time for bowlers to change ends, new batters to arrive and sides to switch innings. |
 
-The match list shows the three paced fixtures. During a break, the card and scorecard show the scheduled next delivery in Indian Standard Time. Each browser sees the opening animation on its first visit. Fans who prefer reduced motion get a static shot map.
+The match list shows the three paced fixtures. During a break, the card and scorecard show the scheduled next delivery in Indian Standard Time. Opening or reloading the site plays a centred, skippable cricket intro while scores load. Fans who prefer reduced motion get a brief still image and a static shot map.
+
+**Already installed on your phone?** Open Matches while online and tap **Refresh** to load the latest version. If you installed an earlier version without that button, close the app completely and reopen it online. The offline score stays saved across updates.
 
 ### More to try
 

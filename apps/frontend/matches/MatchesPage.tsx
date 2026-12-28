@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react'
-import {ArrowRight, ChevronRight} from 'lucide-react'
+import {ArrowRight, ChevronRight, RefreshCw} from 'lucide-react'
 import {isMatch,matches,type MatchId} from '../../../packages/cricket/matches'
 import {overs,type Delivery} from '../../../packages/cricket/demo'
 import {BowlingLoader} from './CricketMotion'
@@ -102,7 +102,10 @@ export function MatchesPage(){
   const visible=fixtures?.filter(({id})=>filter==='All'||matches[id].format===filter)
   return <div className="match-backdrop"><main className="fixture-list">
     <header><strong>Krikbuzz Live</strong><a href="/">{signedIn?'My account':'Sign in'} <ArrowRight size={16} aria-hidden="true"/></a></header>
-    <h1>Matches</h1>
+    <div className="matches-title">
+      <h1>Matches</h1>
+      <button type="button" onClick={()=>location.reload()}><RefreshCw size={16} aria-hidden="true"/> Refresh</button>
+    </div>
     <p>Simulated cricket · Choose a match to follow live</p>
     <div role="group" aria-label="Filter matches" className="fixture-filters">
       {['All','Test','5 overs'].map(label=><button type="button" key={label} aria-pressed={label===filter} onClick={()=>setFilter(label)}>{label}</button>)}

@@ -49,7 +49,7 @@ test('dictation fills an editable question before the fan submits it',async({pag
   await expect(page.getByLabel('Your question')).toHaveValue('Who is the top scorer?')
 })
 
-test('welcomes a first-time fan once and keeps the animation still when reduced motion is requested',async({page})=>{
+test('launch and reload show a short static intro when reduced motion is requested',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('/')
   const cheer=page.locator('.crowd-welcome')
@@ -57,7 +57,31 @@ test('welcomes a first-time fan once and keeps the animation still when reduced 
   await expect(cheer).toHaveAttribute('aria-hidden','true')
   await expect(cheer).toHaveCSS('animation-name','none')
   await page.reload()
+  await expect(cheer).toBeVisible()
+  expect(await cheer.evaluate(el=>el.getAnimations({subtree:true}).length)).toBe(0)
   await expect(cheer).toHaveCount(0)
+})
+
+test('returning to the installed app replays the intro after a longer absence',async({page})=>{
+  await page.clock.install()
+  await page.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true}))
+  await page.goto('/matches')
+  const skip=page.getByRole('button',{name:'Skip intro'})
+  await skip.click()
+  const hidden=(value:boolean)=>page.evaluate(hidden=>{
+    Object.defineProperty(document,'hidden',{configurable:true,value:hidden})
+    document.dispatchEvent(new Event('visibilitychange'))
+  },value)
+  await hidden(true)
+  await page.clock.fastForward(2000)
+  await hidden(false)
+  await expect(skip).toHaveCount(0)
+  await hidden(true)
+  await page.clock.fastForward(15000)
+  await hidden(false)
+  await expect(skip).toBeVisible()
+  await page.clock.fastForward(3400)
+  await expect(skip).toHaveCount(0)
 })
 
 test('adds and renders a selectable cricket sticker in moderated chat',async({page})=>{

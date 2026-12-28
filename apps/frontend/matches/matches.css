@@ -5,7 +5,9 @@
 .fixture-list header {padding:10px 0 18px;border-bottom:1px solid #ffffff30}
 .fixture-list header strong {font-size:20px;font-weight:900;letter-spacing:-.04em}
 .fixture-list header a {font-size:14px;color:#cdffea}
-.fixture-list h1 {font-size:clamp(38px,6vw,58px);font-weight:850;letter-spacing:-.055em;margin:28px 0 4px}
+.matches-title {display:flex;align-items:center;justify-content:space-between;margin:28px 0 4px}
+.matches-title button {display:flex;gap:6px;align-items:center;min-height:44px;padding:0 8px;font-weight:700;font-size:14px;color:#cdffea}
+.fixture-list h1 {font-size:clamp(38px,6vw,58px);font-weight:850;letter-spacing:-.055em}
 .fixture-list p {color:#c4f7e2;font-size:15px}
 .fixture-list [role=status] {color:#06412f}
 .fixture-filters {justify-content:flex-start;margin:22px 0}

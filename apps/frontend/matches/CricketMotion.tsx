@@ -1,50 +1,62 @@
+import { createPortal } from 'react-dom'
 import { useEffect, useState } from 'react'
 import { BowlingScene } from './BowlingScene'
 import { Supporters } from './Supporters'
 import './cricket-motion.css'
 import './stadium.css'
 
-export function BowlingLoader({ready,label='Loading scorecard…'}:{ready:boolean,label?:string}) {
-  const [firstVisit]=useState(()=>!document.cookie.split('; ').includes('kb-cheer=seen'))
-  const [started]=useState(()=>performance.now())
-  useEffect(()=>{
-    if(!firstVisit)return
-    document.cookie='kb-cheer=seen; Path=/; Max-Age=31536000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')
-  },[firstVisit])
-  if(!firstVisit)return ready?null:<span role="status">{label}</span>
-  if(ready)return <Welcome started={started}/>
-  return <div className="bowling-loader" role="status">
-    <BowlingScene/>
-    <span className="loader-track" aria-hidden="true"><i/></span>
-    <span>{label}</span>
-  </div>
+function openingVisit() {
+  const navigation=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+  if(navigation?.type==='reload')return true
+  if(navigation?.type==='back_forward')return false
+  return !document.referrer || new URL(document.referrer).origin!==location.origin
 }
 
-function Welcome({started}:{started:number}) {
-  // Finish the loader's first delivery in the corner without holding back the score.
-  const [elapsed]=useState(()=>performance.now()-started)
-  const [wait]=useState(()=>matchMedia('(prefers-reduced-motion: no-preference)').matches
-    ? Math.max(0,1640-elapsed):0)
-  const [show,setShow]=useState(true)
+export function BowlingLoader({ready,label='Loading scorecard…'}:{ready:boolean,label?:string}) {
+  const [opening,setOpening]=useState(()=>openingVisit()?1:0)
+
   useEffect(()=>{
-    if(!show)return
-    const dismiss=()=>setShow(false)
-    const timer=setTimeout(dismiss,wait+2250)
-    window.addEventListener('pointerdown',dismiss)
+    // Installed apps can return from the launcher without a new document.
+    if(!matchMedia('(display-mode: standalone)').matches &&
+      !(navigator as Navigator & {standalone?:boolean}).standalone)return
+    let awayAt:number|undefined
+    function resume(){
+      if(document.hidden)awayAt=Date.now()
+      else if(awayAt!==undefined){
+        if(Date.now()-awayAt>=15_000)setOpening(n=>n+1)
+        awayAt=undefined
+      }
+    }
+    document.addEventListener('visibilitychange',resume)
+    return ()=>document.removeEventListener('visibilitychange',resume)
+  },[])
+
+  useEffect(()=>{
+    if(!opening)return
+    const dismiss=()=>setOpening(0)
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+    const timer=setTimeout(dismiss,reduced?700:3300)
     window.addEventListener('keydown',dismiss)
     return ()=>{
       clearTimeout(timer)
-      window.removeEventListener('pointerdown',dismiss)
       window.removeEventListener('keydown',dismiss)
     }
-  },[wait,show])
-  if(!show)return null
-  return <aside className={'crowd-welcome'+(wait?' with-delivery':'')} aria-hidden="true"
-    style={{'--wait':wait+'ms'} as React.CSSProperties}>
-    <BowlingScene once elapsed={elapsed}/>
-    <Supporters/>
-    <b>Come on, team!</b>
-  </aside>
+  },[opening])
+
+  if(!opening)return ready?null:<span role="status">{label}</span>
+  return createPortal(
+    <button type="button" className="bowling-loader" aria-label="Skip intro" onClick={()=>setOpening(0)}>
+      <span className="intro-title">Krikbuzz <em>Live</em></span>
+      <span className="crowd-welcome" aria-hidden="true">
+        <BowlingScene once/>
+        <Supporters/>
+        <b>Come on, team!</b>
+      </span>
+      <span className="intro-footer">
+        <span className="loader-track" aria-hidden="true"><i/></span>
+        Tap to skip
+      </span>
+    </button>,document.body,opening)
 }
 
 export const stickers=[
