@@ -46,6 +46,28 @@ test('keyboard login and announced errors', async ({ page }) => {
   await expect(page.getByRole('alert')).toHaveText('Check your email and password.')
 })
 
+test('a failed profile save stays on the form and a successful save opens matches',async({page})=>{
+  const user={name:'Asha',email:'asha@example.test',role:'fan',publicName:'Asha',anonymousAlias:'Fan-1122',identityPreference:'name',emailVerified:true}
+  await page.route('**/api/auth/refresh',r=>r.fulfill({json:{token:'access',user}}))
+  await page.route('**/api/matches',r=>r.fulfill({json:{matches:[]}}))
+  let attempts=0
+  await page.route('**/api/auth/me',r=>{
+    expect(r.request().method()).toBe('PATCH')
+    expect(r.request().postDataJSON()).toMatchObject({identityPreference:'alias'})
+    return ++attempts===1?r.fulfill({status:400,json:{error:'Please try again.'}}):
+      r.fulfill({json:{user:{...user,identityPreference:'alias'}}})
+  })
+  await page.goto('/')
+  await page.getByLabel('Show other fans').selectOption('alias')
+  await page.getByRole('button',{name:'Save profile'}).click()
+  await expect(page.getByRole('alert')).toContainText('Please try again.')
+  await expect(page).toHaveURL(/\/$/)
+  await page.getByRole('button',{name:'Save profile'}).click()
+  await expect(page).toHaveURL(/\/matches$/)
+  await expect(page.getByRole('heading',{name:'Matches'})).toBeVisible()
+  await expect(page.locator('.crowd-welcome')).toHaveCount(0)
+})
+
 test('a verified fan explicitly approves Google linking before the proof is sent', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 })
   await page.route('**/api/auth/refresh', route => route.fulfill({ json: {

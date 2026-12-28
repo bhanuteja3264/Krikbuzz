@@ -125,9 +125,8 @@ export function AccountPage() {
           go('login', page === 'confirm' ? 'Email confirmed. Sign in to continue.' : 'Password updated. Sign in to continue.')
           break
         case 'profile': {
-          const { user } = await protectedRequest<{user: User}>('me', form)
-          setSession(prev => prev && { ...prev, user: { ...prev.user, ...user } })
-          setNote('Profile saved.')
+          await protectedRequest('me', form)
+          window.location.assign('/matches')
           break
         }
         case 'verify':

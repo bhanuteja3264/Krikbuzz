@@ -2,6 +2,12 @@
 
 Checked items have local test coverage. Open items include features waiting for external validation. The remaining sections describe planned work.
 
+## Pilot update · 28 December 2026
+
+The same AWS address now serves the first-visit intro, match break times in IST and navigation to Matches after a successful profile save. Screen readers retain the connection status. A visible warning appears when scores are delayed or the connection drops.
+
+The build, 59 unit/API tests, two PostgreSQL tests, the isolated live contract and 22 browser tests passed. On the public demo, all 50 clients received three consecutive balls with a maximum delay upper bound of 61 ms. Reconnecting replayed the two missed balls before the next live delivery. The mobile check verified the new bundle, the scheduled Test restart, the shot replay control and a successful top-scorer question.
+
 ## Pilot verification · 27 December 2026
 
 The [match list](https://krikbuzz.13-203-32-87.sslip.io/matches) offers three paced simulations. [The accelerated demo](https://krikbuzz.13-203-32-87.sslip.io/matches/demo) remains available separately. A mobile browser connected to all four routes. The sign-in link reflects the session. Five stickers share one renderer across selection, preview and received messages.
@@ -138,7 +144,7 @@ The competition build uses the always-live simulator. Provider credentials and s
 
 ## 12. Matchday extras
 
-- The score appears as soon as data arrives. On first visit the bowling animation finishes in the corner, where three supporters cheer after the bails fly. Use **Replay intro** on either match page to watch again. A tap or keypress dismisses the overlay. The progress bar follows each delivery and does not estimate network progress.
+- The score appears as soon as data arrives. On first visit the bowling animation finishes in the corner, where three supporters cheer after the bails fly. A tap or keypress dismisses the overlay. The first-visit cookie lasts one year. Returning fans can use **Replay ball** to see the latest shot without replaying the intro.
 - The loader uses original SVG artwork and the Web Animations API. The bowler releases at 44% of a 1.9-second loop, the ball bounces at 65% and hits the stumps at 77%. Reduced motion keeps a static scene and hides replay. Five illustrated reactions (6, 4, W, Nb and Wd) use the moderated chat for each match.
 
 - [x] 12.1 Persist the final innings score and three highlights from stored deliveries. Bedrock ranks approved facts when configured. Invalid or unavailable selections use scorecard highlights.

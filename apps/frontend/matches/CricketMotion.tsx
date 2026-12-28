@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react'
 import { BowlingScene } from './BowlingScene'
 import { Supporters } from './Supporters'
-import { RotateCcw } from 'lucide-react'
 import './cricket-motion.css'
 import './stadium.css'
 
 export function BowlingLoader({ready,label='Loading scorecard…'}:{ready:boolean,label?:string}) {
   const [firstVisit]=useState(()=>!document.cookie.split('; ').includes('kb-cheer=seen'))
   const [started]=useState(()=>performance.now())
-  if(ready)return firstVisit?<Welcome started={started}/>:null
+  useEffect(()=>{
+    if(!firstVisit)return
+    document.cookie='kb-cheer=seen; Path=/; Max-Age=31536000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')
+  },[firstVisit])
+  if(!firstVisit)return ready?null:<span role="status">{label}</span>
+  if(ready)return <Welcome started={started}/>
   return <div className="bowling-loader" role="status">
     <BowlingScene/>
     <span className="loader-track" aria-hidden="true"><i/></span>
@@ -16,25 +20,14 @@ export function BowlingLoader({ready,label='Loading scorecard…'}:{ready:boolea
   </div>
 }
 
-export function ReplayIntro(){
-  const [play,setPlay]=useState(0)
-  return <>
-    <button className="replay-intro" type="button" onClick={()=>setPlay(n=>n+1)}>
-      <RotateCcw size={14} aria-hidden="true"/> Replay intro
-    </button>
-    {play>0 && <Welcome key={play}/>}
-  </>
-}
-
-function Welcome({started}:{started?:number}) {
+function Welcome({started}:{started:number}) {
   // Finish the loader's first delivery in the corner without holding back the score.
-  const [elapsed]=useState(()=>started===undefined?0:performance.now()-started)
+  const [elapsed]=useState(()=>performance.now()-started)
   const [wait]=useState(()=>matchMedia('(prefers-reduced-motion: no-preference)').matches
     ? Math.max(0,1640-elapsed):0)
   const [show,setShow]=useState(true)
   useEffect(()=>{
     if(!show)return
-    document.cookie='kb-cheer=seen; Path=/; Max-Age=31536000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')
     const dismiss=()=>setShow(false)
     const timer=setTimeout(dismiss,wait+2250)
     window.addEventListener('pointerdown',dismiss)

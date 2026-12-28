@@ -6,7 +6,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { overs, oversLimit, players, type Delivery } from '../../../packages/cricket/demo'
 import './scorecard.css'
 import { Predictions } from './Predictions'
-import { BowlingLoader, MessageStickers, ReplayIntro, StickerTray } from './CricketMotion'
+import { BowlingLoader, MessageStickers, StickerTray } from './CricketMotion'
+import {ResumeTime} from './ResumeTime'
 import { DeliveryMark, MatchExtras, VoiceQuestion } from './MatchExtras'
 
 type ChatMessage = {
@@ -288,14 +289,11 @@ export function MatchPage({matchId}:{matchId:MatchId}) {
     <a className="skip-link" href="#match-score">Skip to live score</a>
     <header className="match-header"><strong>Krikbuzz Live</strong><a href="/matches">Matches</a><a href="/">{token?'My account':'Sign in'}</a></header>
     <section id="match-score" className={test?"score test-hero":"score"} aria-labelledby="match-score-title" tabIndex={-1}>
-      <div className="simulation-heading">
-        <p className="match-label">{test?'SIMULATED TEST · FIVE DAYS SCHEDULED':'5 overs per side · Simulation'}</p>
-        {s && <ReplayIntro/>}
-      </div>
+      <p className="match-label">{test?'SIMULATED TEST · FIVE DAYS SCHEDULED':'5 overs per side · Simulation'}</p>
       <h1 id="match-score-title">{teams.join(test?' v ':' vs ')}</h1>
       <p className={`connection-status connection-${deliveryDelayed ? 'delayed' : connectionState}`}
         role="status" aria-live="polite" aria-atomic="true">
-        <span aria-hidden="true">●</span> Connection: {connectionText}
+        <span aria-hidden="true">●</span> {connectionText}
       </p>
       <BowlingLoader ready={!!s}/>
       {s &&
@@ -306,6 +304,7 @@ export function MatchPage({matchId}:{matchId:MatchId}) {
           {s.target !== null && <> · Target {s.target}{!test && !s.done && remaining ? ' · Required rate '+(6*(s.target-s.runs)/remaining).toFixed(2) : ''}</>}</p>
           {detail?.result?<p>{detail.result}</p>:detail?.interval?<p>{detail.interval}</p>:s.done ? <p>{s.innings===1 ? 'Innings complete' : s.runs===s.target!-1 ? 'Match tied' : teams[s.runs>=s.target! ? 1 : 0]+' win'}</p> :
             <p>Batting · {active?.batter} &amp; {active?.partner}<br/>Bowling · {active?.bowler}</p>}
+          <ResumeTime ball={latestBall}/>
           {s.freeHit && !s.done && <p className="next-ball">Free hit coming up</p>}
           {test&&<small>90 overs per full day</small>}
         </>}

@@ -3,6 +3,7 @@ import {ArrowRight, ChevronRight} from 'lucide-react'
 import {isMatch,matches,type MatchId} from '../../../packages/cricket/matches'
 import {overs,type Delivery} from '../../../packages/cricket/demo'
 import {BowlingLoader} from './CricketMotion'
+import {ResumeTime} from './ResumeTime'
 import './matches.css'
 
 type Fixture={id:MatchId,latest:Delivery|null}
@@ -31,7 +32,8 @@ function MatchCard({fixture:{id,latest}}:{fixture:Fixture}){
       {state && side===name && <b>{state.runs}/{state.wickets} <small>({overs(state.legalBalls)})</small></b>}
     </div>)}
     <div className="fixture-foot"><span>{result||(!state?'Waiting for play':state.target?
-      (state.target-state.runs)+' runs needed':state.done?'Innings complete':'Innings '+state.innings+' · '+side+' batting')}</span>
+      (state.target-state.runs)+' runs needed':state.done?'Innings complete':'Innings '+state.innings+' · '+side+' batting')}
+      <ResumeTime ball={latest}/></span>
       <ChevronRight size={20} aria-hidden="true"/>
     </div>
   </a>

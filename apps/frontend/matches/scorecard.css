@@ -16,7 +16,13 @@
   background:#ffffff14; font-size:13px; font-weight:750;
 }
 .connection-status span { flex:none; color:#9aaeba; font-size:12px; }
-.connection-live span { color:#83f2c9; }
+.score .connection-live {
+  position:absolute; width:1px; height:1px; padding:0; margin:0;
+  clip-path:inset(50%); overflow:hidden; white-space:nowrap;
+}
+.resume-time {display:block; margin-top:5px; font-weight:800; font-variant-numeric:tabular-nums}
+.resume-time time {white-space:nowrap}
+.score .resume-time {color:#d6ff89;margin:12px 0}
 .connection-reconnecting span, .connection-delayed span { color:#ffd27a; }
 .current-over { font-size:15px; }
 .latest-delivery { margin-top:12px; padding:16px 18px; background:#e2f5ee; border-radius:14px; color:#0c2336; }
